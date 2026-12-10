@@ -37,6 +37,9 @@ void sceneSpawnEntity(Scene *scene, Entity *entity, Entity *parent) {
 }
 
 void entityQueueDestroy(Entity *entity) {
+  if (getFlag(entity->flags, ENTITY_FLAG_QUEUED_DEL))
+    return;
+  setFlag(&entity->flags, ENTITY_FLAG_QUEUED_DEL);
   for (int i = 0; i < (int)entity->components.size; i++) {
     Component *comp = *(Component **)listGet(&entity->components, i);
     if (!getFlag(comp->flags, COMPONENT_FLAG_ENABLED))
@@ -45,7 +48,6 @@ void entityQueueDestroy(Entity *entity) {
   }
   int index = entityGetChildIndex(entity->parent, entity);
   listRemoveAt(&entity->parent->children, index);
-  setFlag(&entity->flags, ENTITY_FLAG_QUEUED_DEL);
   for (size_t i = 0; i < entity->children.size; i++) {
     entityQueueDestroy(*(Entity **)listGet(&entity->children, i));
   }
@@ -104,7 +106,7 @@ Entity *entityCreate(const char *name) {
 }
 
 void entityAddChild(Entity *entity, Entity *child) {
-  if (entity->parent != NULL) {
+  if (child->parent != NULL) {
     entityReparent(child, entity);
     return;
   }

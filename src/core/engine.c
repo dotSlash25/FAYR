@@ -1,6 +1,6 @@
 #include "../headers/engine.h"
 #include "../headers/mathz.h"
-#include "raylib.h"
+#include "../headers/rhiBridge.h"
 #include <stdlib.h>
 
 Engine *engineInit(const char *projectTitle, vec2 screenSize) {
@@ -8,8 +8,8 @@ Engine *engineInit(const char *projectTitle, vec2 screenSize) {
   engine->currentScene = NULL;
   engine->nextScene = NULL;
   engine->isLoading = 0;
-  InitWindow(screenSize.x, screenSize.y, projectTitle);
-  SetTargetFPS(GetMonitorRefreshRate(GetCurrentMonitor()));
+  fayrCreateWindow(projectTitle, screenSize.x, screenSize.y);
+  fayrSetFPS(fayrGetMaxFPS());
   return engine;
 }
 
@@ -34,7 +34,9 @@ void engineRender(Engine *engine) {
   if (engine->isLoading) {
     return;
   }
+  fayrDrawMode();
   sceneDraw(engine->currentScene);
+  fayrEndDrawMode();
 }
 
 void engineDestroy(Engine *engine) {
@@ -42,4 +44,6 @@ void engineDestroy(Engine *engine) {
     sceneDestroy(engine->currentScene);
     engine->currentScene = NULL;
   }
+  free(engine);
+  fayrCloseWindow();
 }
